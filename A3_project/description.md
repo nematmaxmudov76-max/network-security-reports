@@ -40,7 +40,7 @@ Klassik tarmoqlarda barcha kompyuterlar bitta umumiy L2 broadcast domenida (bitt
 Talaba mashg'ulot davomida quyidagi fundamental ko'nikmalarga ega bo'ladi:
 * **VLAN ID va 802.1Q formati:** Ethernet freymida 4 baytlik 802.1Q tegi qanday joylashishini va `tcpdump` / Wireshark orqali teglarni tahlil qilishni o'rganadi.
 * **Access vs Trunk:** Trunk orqali bir nechta teglangan VLANlar bitta fizik/virtual kabel orqali qanday o'tishini tushunadi.
-* **Router-on-a-stick:** Bitta fizik interfeysda mantiqiy subinterfeyslar (`enp0s8.10`, `enp0s8.20`, `enp0s8.30`) yaratib, ular orqali marshrutlash (`net.ipv4.ip_forward=1`) asoslarini egallaydi.
+* **Router-on-a-stick:** Bitta fizik interfeysda mantiqiy subinterfeyslar (`ens37.10`, `ens37.20`, `ens37.30`) yaratib, ular orqali marshrutlash (`net.ipv4.ip_forward=1`) asoslarini egallaydi.
 * **Stateful Firewall (nftables):** Sessiyalar holatini kuzatuvchi (`ct state established,related`) qoidalar nima uchun kerakligini va DMZ dan ichki tarmoqqa faqat javob paketlari o'tib, yangi sessiya ochilmasligini amalda isbotlaydi.
 * **Nosozliklarni bartaraf etish (Troubleshooting):** Noto'g'ri VLAN ID (VLAN 99) berilganda L2 sathida ARP yozuvlari `INCOMPLETE` bo'lib qolishini ko'rib, uni bartaraf etishni o'rganadi.
 
@@ -58,7 +58,7 @@ Ushbu bo'limda laboratoriya ishida qo'llaniladigan har bir texnologiyaning nazar
        |   |      A3-TRUNK (Izolyatsiyalangan L2 LAN Segment)      |   |
        |   +-------+--------------+---------------+---------------+   |
        |           |              |               |               |   |
-       |    enp0s8 |       enp0s8 |        enp0s8 |        enp0s8 |   |
+       |     ens37 |         en37 |         ens37 |         ens37 |   |
        |     (Trunk)      (vlan 10)       (vlan 20)       (vlan 30)   |
        |           |              |               |               |   |
        |     +-----+----+   +-----+----+    +-----+----+    +-----+----+
@@ -102,7 +102,7 @@ Ushbu 4 baytlik teglash maydoni ikkita asosiy qismdan iborat:
 * **Access Port (Ulanish porti):** Faqat bitta muayyan VLANga xizmat qiladi. Kompyuter yoki serverdan kelgan teglanmagan (untagged) kadr kommutatorga kirganda, kommutator unga portning PVID (Port VLAN ID) sini biriktiradi. Paket access portdan chiqib kompyuterga ketayotganda esa teg olib tashlanadi (strip qilinadi). Oddiy foydalanuvchi kompyuteri 802.1Q teglari haqida umuman bilmaydi.
 * **Trunk Port (Magistral port):** Bir nechta VLANlarga tegishli teglangan (tagged) freymlarni yagona kabel orqali uzatish uchun xizmat qiladi. Kommutatorlar o'rtasida yoki kommutator bilan router o'rtasida trunk port sozlanadi.
 * **Ushbu laboratoriya modelining o'ziga xosligi:**
-  Virtual muhitda fizik managed switch (Cisco/MikroTik) bo'lmaganligi sababli, barcha 4 ta virtual mashina bitta tegsiz L2 magistralga (`A3-TRUNK`) ulanadi. Linux kernelidagi `8021q` moduli va `iproute2` vositasi yordamida **har bir VM o'zining teglangan freymlarini o'zi yaratadi** (masalan, USER-1 o'zining `enp0s8.10` interfeysidan faqat VLAN 10 tegli freymlarni chiqaradi). Real tarmoqda bu ishni switch access porti bajaradi.
+  Virtual muhitda fizik managed switch (Cisco/MikroTik) bo'lmaganligi sababli, barcha 4 ta virtual mashina bitta tegsiz L2 magistralga (`A3-TRUNK`) ulanadi. Linux kernelidagi `8021q` moduli va `iproute2` vositasi yordamida **har bir VM o'zining teglangan freymlarini o'zi yaratadi** (masalan, USER-1 o'zining `ens37.10` interfeysidan faqat VLAN 10 tegli freymlarni chiqaradi). Real tarmoqda bu ishni switch access porti bajaradi.
 
 ---
 
@@ -111,12 +111,12 @@ Ushbu 4 baytlik teglash maydoni ikkita asosiy qismdan iborat:
 VLANlar L2 sathida bir-biridan to'liq ajratilgan (izolyatsiya qilingan). VLAN 10 dagi paket hech qachon to'g'ridan-to'g'ri L2 kommutatsiya orqali VLAN 20 yoki VLAN 30 ga o'ta olmaydi. Ular o'rtasida aloqa o'rnatish uchun **Uchinchi pog'ona (L3) marshrutizator** kerak.
 
 Klassik usulda har bir VLAN uchun routerda alohida jismoniy port ajratilishi kerak edi (3 ta VLAN uchun 3 ta port). Bu qimmat va samarasiz.
-**Router-on-a-stick** modelida routerdagi **bitta jismoniy tarmoq kartasi (parent interface — masalan, `enp0s8`)** trunk kabeli orqali ulanadi va uning ustida bir nechta **mantiqiy subinterfeyslar (Virtual Subinterfaces)** yaratiladi:
-* `enp0s8.10` — VLAN 10 uchun Gateway: `10.10.10.1/24`
-* `enp0s8.20` — VLAN 20 uchun Gateway: `10.10.20.1/24`
-* `enp0s8.30` — VLAN 30 uchun Gateway: `10.10.30.1/24`
+**Router-on-a-stick** modelida routerdagi **bitta jismoniy tarmoq kartasi (parent interface — masalan, `ens37`)** trunk kabeli orqali ulanadi va uning ustida bir nechta **mantiqiy subinterfeyslar (Virtual Subinterfaces)** yaratiladi:
+* `ens37.10` — VLAN 10 uchun Gateway: `10.10.10.1/24`
+* `ens37.20` — VLAN 20 uchun Gateway: `10.10.20.1/24`
+* `ens37.30` — VLAN 30 uchun Gateway: `10.10.30.1/24`
 
-Parent interfeys (`enp0s8`) hech qanday IP manzilga ega bo'lmaydi. U faqat teglangan freymlarni qabul qiladi, `8021q` drayveri tegni o'qib, paketni mos subinterfeysga uzatadi. Linux kernelida `net.ipv4.ip_forward=1` yoqilganda, router ushbu subinterfeyslar o'rtasida paketlarni yo'naltiradi (Inter-VLAN routing).
+Parent interfeys (`ens37) hech qanday IP manzilga ega bo'lmaydi. U faqat teglangan freymlarni qabul qiladi, `8021q` drayveri tegni o'qib, paketni mos subinterfeysga uzatadi. Linux kernelida `net.ipv4.ip_forward=1` yoqilganda, router ushbu subinterfeyslar o'rtasida paketlarni yo'naltiradi (Inter-VLAN routing).
 
 ---
 
@@ -174,7 +174,7 @@ Agar USER-1 tugunida VLAN ID adashib **99** qilib qo'yilsa, nima sodir bo'ladi?
 1. USER-1 IP manzili to'g'ri: `10.10.10.10/24`, Gateway: `10.10.10.1`.
 2. USER-1 gatewayga paket yubormoqchi bo'lganda, avvalo uning MAC manzilini bilish uchun **ARP Request** yuboradi: *"Kimda 10.10.10.1 IP bo'lsa, o'z MAC manzilini aytsin"*.
 3. Lekin USER-1 bu freymni **VLAN 99** tegi bilan magistralga chiqaradi.
-4. RTR-1 routerida esa faqat `enp0s8.10`, `enp0s8.20`, va `enp0s8.30` subinterfeyslari mavjud. Routerda VLAN 99 uchun hech qanday subinterfeys yo'q!
+4. RTR-1 routerida esa faqat `ens37.10`, `ens37.20`, va `ens37.30` subinterfeyslari mavjud. Routerda VLAN 99 uchun hech qanday subinterfeys yo'q!
 5. Natijada router VLAN 99 tegli freymni qabul qilmaydi va tashlab yuboradi. ARP javobi kelmaydi.
 6. USER-1 da `ip neigh` buyrug'i ko'rsatilganda Gateway holati **`INCOMPLETE`** yoki **`FAILED`** bo'lib qoladi.
 7. Bu shuni isbotlaydiki: **IP sathida hamma narsa to'g'ri sozlangan bo'lsa ham, L2 sathi (VLAN) noto'g'ri bo'lsa, tarmoq aloqasi butunlay uziladi!**
@@ -206,8 +206,8 @@ Xostingiz **Ubuntu** ekanligini hisobga olib, VMware Workstation / Player oynasi
    ```bash
    ip -br link
    ```
-   * *Natija tahlili:* Sizda `lo` (loopback), `ens33` (yoki `enp0s3` — NAT) va `ens38` (yoki `enp0s8` — A3-TRUNK) interfeyslari ko'rinadi.
-   * *Qulaylik uchun:* Quyidagi buyruqlarda laboratoriya interfeysi sifatida shartli ravishda `enp0s8` ishlatilgan. Agar sizda bu interfeys nomi `ens38` yoki `ens34` bo'lsa, skriptdagi o'zgaruvchini moslab oling: `TRUNK_IF=ens38` yoki `TRUNK_IF=enp0s8`.
+   * *Natija tahlili:* Sizda `lo` (loopback), `ens33` (yoki `ens33` — NAT) va `ens37` (yoki `ens37` — A3-TRUNK) interfeyslari ko'rinadi.
+   * *Qulaylik uchun:* Quyidagi buyruqlarda laboratoriya interfeysi sifatida shartli ravishda `ens37` ishlatilgan. Agar sizda bu interfeys nomi `ens38` yoki `ens34` bo'lsa, skriptdagi o'zgaruvchini moslab oling: `TRUNK_IF=ens37` .
 
 ---
 
@@ -266,7 +266,7 @@ RTR-1 konsolida quyidagi buyruqlarni bajaring:
 
 ```bash
 # 1. Laboratoriya interfeysini o'zgaruvchiga yuklaymiz
-TRUNK_IF=enp0s8
+TRUNK_IF=ens37
 
 # 2. 8021q drayverini yuklaymiz
 sudo modprobe 8021q
@@ -298,7 +298,7 @@ sudo sysctl -w net.ipv4.ip_forward=1
   * `flush` — ushbu interfeysdagi barcha IPv4/IPv6 manzillarni tozalaydi. Parent interfeysda IP bo'lmasligi shart, chunki u sof L2 trunk bo'lib xizmat qiladi.
 * `sudo ip link add link "$TRUNK_IF" name "$TRUNK_IF.$VID" type vlan id "$VID"`:
   * `add link "$TRUNK_IF"` — yangi virtual interfeys jismoniy `$TRUNK_IF` kartasiga bog'lanishini bildiradi.
-  * `name "$TRUNK_IF.$VID"` — yangi interfeys nomi (masalan, `enp0s8.10`).
+  * `name "$TRUNK_IF.$VID"` — yangi interfeys nomi (masalan, `ens37.10`).
   * `type vlan id "$VID"` — interfeys turi VLAN ekanligi va unga beriladigan 802.1Q tegi `$VID` (10, 20 yoki 30) ekanligini belgilaydi.
 * `sudo sysctl -w net.ipv4.ip_forward=1`:
   * Sukut bo'yicha Linux o'ziga tegishli bo'lmagan paketlarni tashlab yuboradi. Ushbu parametr `1` qilinganda Linux to'laqonli marshrutizatorga (router) aylanadi va bitta interfeysdan kirgan paketni boshqasiga yo'naltiradi.
@@ -321,7 +321,7 @@ Har bir VM o'ziga tegishli bitta VLAN subinterfeysini yaratadi, IP oladi va o'zi
 
 #### 3.1. USER-1 (VLAN 10):
 ```bash
-LAB_IF=enp0s8
+LAB_IF=ens37
 sudo ip addr flush dev "$LAB_IF"
 sudo ip link set "$LAB_IF" up
 sudo ip link delete "$LAB_IF.10" 2>/dev/null || true
@@ -339,7 +339,7 @@ ping -c 2 10.10.10.1
 
 #### 3.2. ADMIN-1 (VLAN 20):
 ```bash
-LAB_IF=enp0s8
+LAB_IF=ens37
 sudo ip addr flush dev "$LAB_IF"
 sudo ip link set "$LAB_IF" up
 sudo ip link delete "$LAB_IF.20" 2>/dev/null || true
@@ -354,7 +354,7 @@ ping -c 2 10.10.20.1
 
 #### 3.3. WEB-DMZ (VLAN 30):
 ```bash
-LAB_IF=enp0s8
+LAB_IF=ens37
 sudo ip addr flush dev "$LAB_IF"
 sudo ip link set "$LAB_IF" up
 sudo ip link delete "$LAB_IF.30" 2>/dev/null || true
@@ -407,21 +407,21 @@ Ushbu bosqichda RTR-1 routerining parent interfeysida teglangan kadrlar o'tayotg
 #### 5.1. Jonli konsol tekshiruvi:
 RTR-1 da ushbu buyruqni bering:
 ```bash
-TRUNK_IF=enp0s8
-sudo tcpdump -eni "$TRUNK_IF" 'vlan and (arp or icmp)' -c 18
+TRUNK_IF=ens37
+sudo tcpdump -eni "$TRUNK_IF" 'vlan and (arp or icmp)' -c 12
 ```
-*Ushbu buyruq ishlab turganda, navbat bilan USER-1, ADMIN-1 va WEB-DMZ konsollaridan o'z shlyuzlariga ping bering (`ping -c 2 10.10.X.1`).*
+*Ushbu buyruq ishlab turganda, navbat bilan `USER-1(ping -c 2 10.10.10.1)`,` ADMIN-1(ping -c 2 10.10.20.1)` va `WEB-DMZ(ping -c 2 10.10.30.1)` konsollaridan o'z shlyuzlariga ping bering (`ping -c 2 10.10.X.1`).*
 
 * **tcpdump buyrug'ining chuqur tahlili:**
   * `-e`: Link-level (L2 Ethernet) sarlavhalarini ko'rsatadi. Aynan shu bayroq tufayli ekranda MAC manzillar va **`vlan 10`**, **`vlan 20`**, **`vlan 30`** teglari aks etadi!
   * `-n`: IP manzillarni domen nomiga aylantirmasdan raqamli ko'rinishda chiqaradi (tezlikni oshiradi).
-  * `-i "$TRUNK_IF"`: Qaysi interfeysdan paketlarni ushlashni belgilaydi (parent interfeys `enp0s8`).
+  * `-i "$TRUNK_IF"`: Qaysi interfeysdan paketlarni ushlashni belgilaydi (parent interfeys `ens37`).
   * `'vlan and (arp or icmp)'`: BPF (Berkeley Packet Filter) filtri. Faqat 802.1Q tegi mavjud bo'lgan va protokoli ARP yoki ICMP bo'lgan freymlarni ajratib oladi.
-  * `-c 18`: Aniq 18 ta paket ushlangandan so'ng dasturni avtomatik to'xtatadi.
+  * `-c 18`: Aniq 12 ta paket ushlangandan so'ng dasturni avtomatik to'xtatadi.
 
 #### 5.2. PCAP faylini yozib olish (Hisobot dalili uchun):
 ```bash
-TRUNK_IF=enp0s8
+TRUNK_IF=ens37
 sudo timeout 20 tcpdump -eni "$TRUNK_IF" vlan -w ~/A3_vlan.pcap
 ```
 *Bu 20 soniya davomida endpointlardan ping va curl yuboring. Paketlar `~/A3_vlan.pcap` fayliga tushadi.*
@@ -451,13 +451,13 @@ sudo nft 'add chain inet a3_filter forward { type filter hook forward priority 0
 sudo nft add rule inet a3_filter forward ct state established,related accept
 
 # 5. 2-QOIDA: USER (VLAN 10) -> WEB-DMZ (VLAN 30) faqat HTTP (80/tcp) ruxsat
-sudo nft add rule inet a3_filter forward iifname "enp0s8.10" oifname "enp0s8.30" ip daddr 10.10.30.20 tcp dport 80 accept
+sudo nft add rule inet a3_filter forward iifname "ens37.10" oifname "ens37.30" ip daddr 10.10.30.20 tcp dport 80 accept
 
 # 6. 3-QOIDA: ADMIN (VLAN 20) -> WEB-DMZ (VLAN 30) HTTP (80) va SSH (22) ruxsat
-sudo nft add rule inet a3_filter forward iifname "enp0s8.20" oifname "enp0s8.30" ip daddr 10.10.30.20 tcp dport '{ 22, 80 }' accept
+sudo nft add rule inet a3_filter forward iifname "ens37.20" oifname "ens37.30" ip daddr 10.10.30.20 tcp dport '{ 22, 80 }' accept
 
 # 7. 4-QOIDA: ADMIN (VLAN 20) -> WEB-DMZ (VLAN 30) ICMP (Ping) ruxsat
-sudo nft add rule inet a3_filter forward iifname "enp0s8.20" oifname "enp0s8.30" ip daddr 10.10.30.20 icmp type echo-request accept
+sudo nft add rule inet a3_filter forward iifname "ens37.20" oifname "ens37.30" ip daddr 10.10.30.20 icmp type echo-request accept
 
 # 8. 5-QOIDA: Qolgan barcha taqiqlangan paketlarni jurnalga yozish (log) va hisoblash (counter drop)
 sudo nft add rule inet a3_filter forward limit rate 5/minute log prefix \'A3-DROP \' counter drop
@@ -470,7 +470,7 @@ sudo nft add rule inet a3_filter forward limit rate 5/minute log prefix \'A3-DRO
    * `policy drop;` — **DEFAULT DENY!** Hech qaysi qoidaga to'g'ri kelmagan paket avtomatik tashlab yuboriladi.
 2. `ct state established,related accept`:
    * `ct state` (conntrack holati). USER yoki ADMIN dan boshlangan qonuniy so'rovga DMZ dan qaytayotgan javob paketlarini o'tkazadi.
-3. `iifname "enp0s8.10" oifname "enp0s8.30"`:
+1. `iifname "ens37.10" oifname "ens37.30"`:
    * `iifname` (input interface name) — paket qaysi subinterfeysdan kirib kelgani.
    * `oifname` (output interface name) — paket qaysi subinterfeysdan chiqib ketishi kerakligi.
 4. `tcp dport '{ 22, 80 }'`:
@@ -565,7 +565,7 @@ Ushbu tajriba L2 tegi mos kelmaganda nima yuz berishini isbotlash uchun talab qi
 
 #### 9.1. USER-1 da VLAN 10 ni o'chirib, VLAN 99 ni o'rnatamiz:
 ```bash
-LAB_IF=enp0s8
+LAB_IF=ens37
 sudo ip link delete "$LAB_IF.10"
 sudo ip link add link "$LAB_IF" name "$LAB_IF.99" type vlan id 99
 sudo ip link set "$LAB_IF.99" up
@@ -581,7 +581,7 @@ ip neigh show dev "$LAB_IF.99"
 ```
 * **Kuzatuv:**
   * Ping ishlamaydi (100% loss).
-  * `ip neigh show` buyrug'i `10.10.10.1 dev enp0s8.99 FAILED` yoki `INCOMPLETE` holatini ko'rsatadi.
+  * `ip neigh show` buyrug'i `10.10.10.1 dev ens37.99 FAILED` yoki `INCOMPLETE` holatini ko'rsatadi.
   * **Sababi:** Routerda VLAN 99 uchun subinterfeys mavjud emas. L2 freymi tashlab yuboriladi va ARP so'rovi javobsiz qoladi.
 
 #### 9.3. VLAN 10 holatiga qaytarish (Tiklash):
@@ -605,45 +605,45 @@ curl --max-time 5 http://10.10.30.20/
 Laboratoriya hisobotini topshirish uchun quyidagi to'ldirilgan jadvallar asos qilib olinadi:
 
 ### 3.1. VLAN va Adreslash Rejasi Jadvali
-| VLAN ID | Zona | Subnet | Gateway | VM / Tugun | IP Manzil | Subinterfeys | Vazifasi |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **10** | USER | 10.10.10.0/24 | 10.10.10.1 | USER-1 | 10.10.10.10 | `enp0s8.10` | Mijoz segmenti |
-| **20** | ADMIN | 10.10.20.0/24 | 10.10.20.1 | ADMIN-1 | 10.10.20.10 | `enp0s8.20` | Boshqaruv segmenti |
-| **30** | DMZ | 10.10.30.0/24 | 10.10.30.1 | WEB-DMZ | 10.10.30.20 | `enp0s8.30` | Xizmat ko'rsatish (Web/SSH) |
+| VLAN ID | Zona  |    Subnet     |  Gateway   | VM / Tugun |  IP Manzil  | Subinterfeys |          Vazifasi           |
+| :-----: | :---: | :-----------: | :--------: | :--------: | :---------: | :----------: | :-------------------------: |
+| **10**  | USER  | 10.10.10.0/24 | 10.10.10.1 |   USER-1   | 10.10.10.10 |  `ens37.10`  |       Mijoz segmenti        |
+| **20**  | ADMIN | 10.10.20.0/24 | 10.10.20.1 |  ADMIN-1   | 10.10.20.10 |  `ens37.20`  |     Boshqaruv segmenti      |
+| **30**  |  DMZ  | 10.10.30.0/24 | 10.10.30.1 |  WEB-DMZ   | 10.10.30.20 |  `ens37.30`  | Xizmat ko'rsatish (Web/SSH) |
 
 ---
 
 ### 3.2. 802.1Q Teg va Interfeys Dalillari Jadvali
-| Dalil ID | VM Nomi | Tekshiruv Buyrug'i | Kutilgan Natija | Haqiqiy Kuzatuv | Holati |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| **E1** | RTR-1 | `ip -d link` | `vlan id 10/20/30` ko'rinishi | 3 ta subinterfeysda mos ID lar tasdiqlandi | Muvaffaqiyatli |
-| **E2** | USER-1 | `ip -d link` | `vlan id 10` ko'rinishi | `enp0s8.10 vlan id 10` tasdiqlandi | Muvaffaqiyatli |
-| **E3** | ADMIN-1 | `ip -d link` | `vlan id 20` ko'rinishi | `enp0s8.20 vlan id 20` tasdiqlandi | Muvaffaqiyatli |
-| **E4** | WEB-DMZ | `ip -d link` | `vlan id 30` ko'rinishi | `enp0s8.30 vlan id 30` tasdiqlandi | Muvaffaqiyatli |
-| **E5** | RTR-1 | `tcpdump -eni ...` | `vlan 10/20/30` tegli kadrlar | L2 freym sarlavhasida teglanish qayd etildi | Muvaffaqiyatli |
-| **E6** | RTR-1 | `sysctl net.ipv4.ip_forward` | `net.ipv4.ip_forward = 1` | Marshrutlash faol holatda | Muvaffaqiyatli |
+| Dalil ID | VM Nomi |      Tekshiruv Buyrug'i      |        Kutilgan Natija        |               Haqiqiy Kuzatuv               |     Holati     |
+| :------: | :-----: | :--------------------------: | :---------------------------: | :-----------------------------------------: | :------------: |
+|  **E1**  |  RTR-1  |         `ip -d link`         | `vlan id 10/20/30` ko'rinishi | 3 ta subinterfeysda mos ID lar tasdiqlandi  | Muvaffaqiyatli |
+|  **E2**  | USER-1  |         `ip -d link`         |    `vlan id 10` ko'rinishi    |      `ens37.10 vlan id 10` tasdiqlandi      | Muvaffaqiyatli |
+|  **E3**  | ADMIN-1 |         `ip -d link`         |    `vlan id 20` ko'rinishi    |      `ens37.20 vlan id 20` tasdiqlandi      | Muvaffaqiyatli |
+|  **E4**  | WEB-DMZ |         `ip -d link`         |    `vlan id 30` ko'rinishi    |      `ens37.30 vlan id 30` tasdiqlandi      | Muvaffaqiyatli |
+|  **E5**  |  RTR-1  |      `tcpdump -eni ...`      | `vlan 10/20/30` tegli kadrlar | L2 freym sarlavhasida teglanish qayd etildi | Muvaffaqiyatli |
+|  **E6**  |  RTR-1  | `sysctl net.ipv4.ip_forward` |   `net.ipv4.ip_forward = 1`   |          Marshrutlash faol holatda          | Muvaffaqiyatli |
 
 ---
 
 ### 3.3. Ruxsat Matritsasi va Test Natijalari Jadvali
-| Test ID | Manba $\rightarrow$ Maqsad | Xizmat / Port | Kutilgan Qaror | Haqiqiy Natija | Counter / Jurnal Dalili | Holati |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| **T1** | USER $\rightarrow$ DMZ | HTTP (80/tcp) | **Ruxsat** | Sahifa ochildi (HTTP 200) | `enp0s8.10 -> enp0s8.30 dport 80 accept` | Muvaffaqiyatli |
-| **T2** | USER $\rightarrow$ DMZ | SSH (22/tcp) | **Rad** | Timeout (Ulanmadi) | `A3-DROP: ... DPT=22 ... counter +1` | Muvaffaqiyatli |
-| **T3** | USER $\rightarrow$ DMZ | ICMP (Ping) | **Rad** | 100% packet loss | `A3-DROP: ... PROTO=ICMP ... counter +1` | Muvaffaqiyatli |
-| **T4** | ADMIN $\rightarrow$ DMZ | HTTP (80/tcp) | **Ruxsat** | Sahifa ochildi (HTTP 200) | `enp0s8.20 -> enp0s8.30 dport 80 accept` | Muvaffaqiyatli |
-| **T5** | ADMIN $\rightarrow$ DMZ | SSH (22/tcp) | **Ruxsat** | Port ochiq (Succeeded) | `enp0s8.20 -> enp0s8.30 dport 22 accept` | Muvaffaqiyatli |
-| **T6** | ADMIN $\rightarrow$ DMZ | ICMP (Ping) | **Ruxsat** | 0% packet loss (Javob keldi)| `icmp type echo-request accept` | Muvaffaqiyatli |
-| **T7** | DMZ $\rightarrow$ USER | ICMP / Yangi oqim | **Rad** | 100% packet loss | `A3-DROP: ... SRC=10.10.30.20 counter +1`| Muvaffaqiyatli |
-| **T8** | DMZ $\rightarrow$ ADMIN | ICMP / Yangi oqim | **Rad** | 100% packet loss | `A3-DROP: ... SRC=10.10.30.20 counter +1`| Muvaffaqiyatli |
+| Test ID | Manba $\rightarrow$ Maqsad |   Xizmat / Port   | Kutilgan Qaror |        Haqiqiy Natija        |          Counter / Jurnal Dalili          | Holati         |
+| :-----: | :------------------------: | :---------------: | :------------: | :--------------------------: | :---------------------------------------: | -------------- |
+| **T1**  |   USER $\rightarrow$ DMZ   |   HTTP (80/tcp)   |   **Ruxsat**   |  Sahifa ochildi (HTTP 200)   |  `ens37.10 -> ens37.30 dport 80 accept`   | Muvaffaqiyatli |
+| **T2**  |   USER $\rightarrow$ DMZ   |   SSH (22/tcp)    |    **Rad**     |      Timeout (Ulanmadi)      |   `A3-DROP: ... DPT=22 ... counter +1`    | Muvaffaqiyatli |
+| **T3**  |   USER $\rightarrow$ DMZ   |    ICMP (Ping)    |    **Rad**     |       100% packet loss       | `A3-DROP: ... PROTO=ICMP ... counter +1`  | Muvaffaqiyatli |
+| **T4**  |  ADMIN $\rightarrow$ DMZ   |   HTTP (80/tcp)   |   **Ruxsat**   |  Sahifa ochildi (HTTP 200)   |  `ens37.20 -> ens37.30 dport 80 accept`   | Muvaffaqiyatli |
+| **T5**  |  ADMIN $\rightarrow$ DMZ   |   SSH (22/tcp)    |   **Ruxsat**   |    Port ochiq (Succeeded)    |  `ens37.20 -> ens37.30 dport 22 accept`   | Muvaffaqiyatli |
+| **T6**  |  ADMIN $\rightarrow$ DMZ   |    ICMP (Ping)    |   **Ruxsat**   | 0% packet loss (Javob keldi) |      `icmp type echo-request accept`      | Muvaffaqiyatli |
+| **T7**  |   DMZ $\rightarrow$ USER   | ICMP / Yangi oqim |    **Rad**     |       100% packet loss       | `A3-DROP: ... SRC=10.10.30.20 counter +1` | Muvaffaqiyatli |
+| **T8**  |  DMZ $\rightarrow$ ADMIN   | ICMP / Yangi oqim |    **Rad**     |       100% packet loss       | `A3-DROP: ... SRC=10.10.30.20 counter +1` | Muvaffaqiyatli |
 
 ---
 
 ### 3.4. Nazoratli Xatolik va Tiklash Jurnali Jadvali
-| Bosqich | Kuzatilgan Alomat | Tekshiruv Buyruqlari | Aniqlangan Asosiy Sabab | Tiklash Qadami | Yakuniy Natija |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **VLAN 99 xatosi** | Gatewayga ping yo'q, veb ochilmaydi | `ip -d link`<br>`ping 10.10.10.1`<br>`ip neigh` | RTR-1 da VLAN 99 subinterfeysi yo'q. L2 broadcast mos kelmadi, ARP `INCOMPLETE` bo'ldi | `ip link delete enp0s8.99` va VLAN 10 qayta yaratildi | Xatolik to'liq isbotlandi |
-| **VLAN 10 tiklandi**| Ping va HTTP yana ishlay boshladi | `ping 10.10.10.1`<br>`curl 10.10.30.20` | VLAN ID routerdagi subinterfeys bilan yana mos keldi | Sozlamalar tekshirildi | Aloqa to'liq tiklandi |
+| Bosqich | Kuzatilgan Alomat | Tekshiruv Buyruqlari | Aniqlangan Asosiy Sabab | Tiklash Qadami                                       | Yakuniy Natija |
+| :------------------- | :---------------------------------- | :---------------------------------------------- | :------------------------------------------------------------------------------------- | :--------------------------------------------------- | :------------------------ |
+| **VLAN 99 xatosi** | Gatewayga ping yo'q, veb ochilmaydi | `ip -d link`<br>`ping 10.10.10.1`<br>`ip neigh` | RTR-1 da VLAN 99 subinterfeysi yo'q. L2 broadcast mos kelmadi, ARP `INCOMPLETE` bo'ldi | `ip link delete ens37.99` va VLAN 10 qayta yaratildi | Xatolik to'liq isbotlandi |
+| **VLAN 10 tiklandi**| Ping va HTTP yana ishlay boshladi | `ping 10.10.10.1`<br>`curl 10.10.30.20` | VLAN ID routerdagi subinterfeys bilan yana mos keldi | Sozlamalar tekshirildi                               | Aloqa to'liq tiklandi |
 
 ---
 
@@ -656,8 +656,8 @@ Laboratoriya hisobotini topshirish uchun quyidagi to'ldirilgan jadvallar asos qi
 3. **Qaysi ruxsat eng kam vakolat (Least Privilege) tamoyiliga mos?**
    * *Javob:* USER zonasiga DMZ dagi faqatgina 80/tcp (HTTP) portiga ruxsat berilishi, ammo SSH (22) va ICMP so'rovlarining bloklanishi eng kam vakolat tamoyilining amaliy ifodasidir.
 4. **Virtual modelning real managed switchdan farqi nima?**
-   * *Javob:* Real korporativ tarmoqda kompyuterlar oddiy (untagged) kadr yuboradi va switchning Access porti kadrga teg qo'yadi. Ushbu virtual modelda esa Linux OS ning o'zi (`enp0s8.10`) freymni teglab chiqaradi.
-5. **Sozlamani doimiylashtirish (Persistence) uchun nima qilish kerak?**
+   * *Javob:* Real korporativ tarmoqda kompyuterlar oddiy (untagged) kadr yuboradi va switchning Access porti kadrga teg qo'yadi. Ushbu virtual modelda esa Linux OS ning o'zi (`ens37.10`) freymni teglab chiqaradi.
+1. **Sozlamani doimiylashtirish (Persistence) uchun nima qilish kerak?**
    * *Javob:* Linux subinterfeyslarini `/etc/netplan/*.yaml` konfiguratsiya fayliga `vlans:` bo'limi ostida yozish, nftables qoidalarini esa `/etc/nftables.conf` fayliga saqlab, `systemctl enable nftables` qilish zarur.
 
 ---
@@ -670,8 +670,8 @@ Himoya jarayonida o'qituvchi berishi mumkin bo'lgan barcha savollar va ularga mu
   * *Javob:* Yo'q, farq qiladi. VLAN — bu OSI modelining 2-pog'onasiga (Data Link Layer) tegishli bo'lib, L2 broadcast domenini ajratadi. IP subnet esa OSI modelining 3-pog'onasiga (Network Layer) tegishli mantiqiy manzillar fazosidir. Amaliyotda har bir VLANga bitta alohida IP subnet biriktiriladi.
 * **2-Savol: 802.1Q tegida VLAN ID qayerda saqlanadi va tcpdump da qanday ko'rinadi?**
   * *Javob:* VLAN ID 802.1Q sarlavhasining TCI (Tag Control Information) maydonidagi 12 bitli VID qismida saqlanadi. `tcpdump` da `-e` bayrog'i yoqilganda freym sarlavhasida `vlan 10`, `vlan 20` yoki `vlan 30` ko'rinishida aks etadi.
-* **3-Savol: Nega RTR-1 parent interfeysiga (`enp0s8`) IP manzil berilmadi?**
-  * *Javob:* Chunki parent interfeys sof magistral (Trunk) vazifasini o'taydi. Uning vazifasi faqat teglangan kadrlarni qabul qilish va ularni mos subinterfeyslarga uzatishdir. Gateway IP manzillari faqat tegishli subinterfeyslarga (`enp0s8.10`, `enp0s8.20`, `enp0s8.30`) beriladi.
+* **3-Savol: Nega RTR-1 parent interfeysiga (`ens37`) IP manzil berilmadi?**
+  * *Javob:* Chunki parent interfeys sof magistral (Trunk) vazifasini o'taydi. Uning vazifasi faqat teglangan kadrlarni qabul qilish va ularni mos subinterfeyslarga uzatishdir. Gateway IP manzillari faqat tegishli subinterfeyslarga (`ens37.10`, `ens37.20`, `ens37.30`) beriladi.
 * **4-Savol: Inter-VLAN routing yoqilgan bo'lsa (`ip_forward=1`), VLANlarning o'zi xavfsizlikni kafolatlaydimi?**
   * *Javob:* Mutlaqo kafolatlamaydi! Agar marshrutlash yoqilsa-yu, xavfsizlik devori (firewall) bo'lmasa, router barcha VLANlar o'rtasida paketlarni erkin o'tkazib yuboradi. Haqiqiy xavfsizlik faqat **nftables** dagi qat'iy "Default Deny" va zonaviy qoidalar orqali ta'minlanadi.
 * **5-Savol: `ct state established,related accept` qoidasi DMZ dan yangi sessiyani ruxsat qilmasdan javob trafikini qanday o'tkazadi?**

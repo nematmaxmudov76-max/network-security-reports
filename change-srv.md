@@ -1,4 +1,4 @@
-# VMware Klonlangan Serverlarni Sozlash, Ziddiyatlarni Bartaraf Etish va Optimallashtirish Qo'llanmasi
+																																																# VMware Klonlangan Serverlarni Sozlash, Ziddiyatlarni Bartaraf Etish va Optimallashtirish Qo'llanmasi
 
 Ushbu texnik qo'llanma VMware Workstation / Player muhitida klonlangan Linux (Ubuntu Server) virtual mashinalarida yuzaga keladigan apparat va dasturiy ziddiyatlarni (MAC/IP to'qnashuvlari, `machine-id`, netplan, foydalanuvchi hisoblari) to'liq bartaraf etish hamda resurslari cheklangan (byudjetli) noutbuklarda laboratoriya stendini maksimal unumdorlik bilan ishlatish uchun mo'ljallangan.
 
